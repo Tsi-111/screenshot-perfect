@@ -28,3 +28,5 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+- Anonymous voucher inserts must enforce the same code formats and approved options as the application schema; database checks prevent direct requests from bypassing validation.

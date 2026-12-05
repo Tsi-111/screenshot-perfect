@@ -8,6 +8,13 @@
       "when": 1796427474124,
       "tag": "0000_create_confidential_support_tables",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796435822856,
+      "tag": "0001_validate_anonymous_voucher_submissions",
+      "breakpoints": true
     }
   ]
 }
