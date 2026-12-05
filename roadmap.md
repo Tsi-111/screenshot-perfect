@@ -8,3 +8,9 @@
 - [ ] Add temporary evidence vault, center directory, recovery profile, and bank vouchers.
 - [ ] Add crisis-locked AI companion and PIN-protected case worker portal.
 - [ ] Verify the main reporting, verification, offline, and staff-update flows.
+
+## Uploaded calculator and centers update
+- [x] Add calculator keyboard controls and strict typed-PIN unlocking.
+- [x] Add Safe Mode / Escape reset with report form unmounting.
+- [x] Add four-language demo center filters and a responsive directory table.
+- [x] Verify calculator, safety reset, and category filters.

@@ -1,85 +1,39 @@
-import { useState } from "react";
+import { useEffect, useReducer } from "react";
 import { Delete } from "lucide-react";
-import { calculate, formatCalculation, isSecretCalculation } from "@/lib/calculator";
+import { calculatorKeyboardKey, calculatorReducer, formatCalculation, initialCalculatorState } from "@/lib/calculator";
+import { Button } from "@/components/ui/button";
 import { useLanguage } from "./language-provider";
+
+const keys = ["AC", "sign", "%", "÷", "7", "8", "9", "×", "4", "5", "6", "-", "1", "2", "3", "+", "0", ".", "="];
 
 export function Calculator({ onUnlock }: { onUnlock: () => void }) {
   const { t } = useLanguage();
-  const [display, setDisplay] = useState("0");
-  const [stored, setStored] = useState<number | null>(null);
-  const [operator, setOperator] = useState<string | null>(null);
-  const [fresh, setFresh] = useState(true);
-
-  const inputDigit = (digit: string) => {
-    setDisplay((current) => {
-      if (fresh || current === "0" || current === "Error") return digit;
-      return `${current}${digit}`.slice(0, 14);
-    });
-    setFresh(false);
-  };
-
-  const chooseOperator = (next: string) => {
-    const current = Number(display);
-    if (stored !== null && operator && !fresh) {
-      const result = calculate(stored, operator, current);
-      setStored(result);
-      setDisplay(formatCalculation(result));
-    } else {
-      setStored(current);
-    }
-    setOperator(next);
-    setFresh(true);
-  };
-
-  const equals = () => {
-    if (isSecretCalculation(display) && !operator) {
-      onUnlock();
-      return;
-    }
-    if (stored === null || !operator) return;
-    const result = calculate(stored, operator, Number(display));
-    setDisplay(formatCalculation(result));
-    setStored(null);
-    setOperator(null);
-    setFresh(true);
-  };
-
-  const clear = () => {
-    setDisplay("0");
-    setStored(null);
-    setOperator(null);
-    setFresh(true);
-  };
+  const [state, dispatch] = useReducer(calculatorReducer, initialCalculatorState);
+  useEffect(() => {
+    const handleKey = (event: KeyboardEvent) => {
+      if (event.ctrlKey || event.metaKey || event.altKey) return;
+      const key = calculatorKeyboardKey(event.key);
+      if (key === null) return;
+      event.preventDefault();
+      dispatch(key);
+    };
+    window.addEventListener("keydown", handleKey);
+    return () => window.removeEventListener("keydown", handleKey);
+  }, []);
+  useEffect(() => { if (state.unlocked) onUnlock(); }, [state.unlocked, onUnlock]);
 
   return (
     <main className="calculator-page">
       <section className="calculator-shell" aria-label="CalcMate">
-        <div className="calculator-brand">
-          <span className="calculator-brand-mark">C</span>
-          <span>CalcMate</span>
-        </div>
+        <div className="calculator-brand"><span className="calculator-brand-mark">C</span><span>CalcMate</span></div>
         <div className="calculator-display" aria-live="polite">
-          <span className="calculator-expression">{stored !== null ? `${formatCalculation(stored)} ${operator ?? ""}` : " "}</span>
-          <strong>{display}</strong>
+          <span className="calculator-expression">{state.stored !== null ? `${formatCalculation(state.stored)} ${state.operator ?? ""}` : " "}</span>
+          <strong data-testid="calculator-display">{state.display}</strong>
         </div>
         <div className="calculator-grid">
-          <button className="calc-key calc-key-muted" onClick={clear}>AC</button>
-          <button className="calc-key calc-key-muted" onClick={() => setDisplay((value) => value.startsWith("-") ? value.slice(1) : `-${value}`)}>+/−</button>
-          <button className="calc-key calc-key-muted" onClick={() => setDisplay((value) => formatCalculation(Number(value) / 100))}>%</button>
-          <button className="calc-key calc-key-operator" onClick={() => chooseOperator("÷")}>÷</button>
-          {["7", "8", "9"].map((digit) => <button key={digit} className="calc-key" onClick={() => inputDigit(digit)}>{digit}</button>)}
-          <button className="calc-key calc-key-operator" onClick={() => chooseOperator("×")}>×</button>
-          {["4", "5", "6"].map((digit) => <button key={digit} className="calc-key" onClick={() => inputDigit(digit)}>{digit}</button>)}
-          <button className="calc-key calc-key-operator" onClick={() => chooseOperator("-")}>−</button>
-          {["1", "2", "3"].map((digit) => <button key={digit} className="calc-key" onClick={() => inputDigit(digit)}>{digit}</button>)}
-          <button className="calc-key calc-key-operator" onClick={() => chooseOperator("+")}>+</button>
-          <button className="calc-key calc-key-zero" onClick={() => inputDigit("0")}>0</button>
-          <button className="calc-key" onClick={() => inputDigit(".")}>.</button>
-          <button className="calc-key calc-key-equals" onClick={equals}>=</button>
+          {keys.map((key) => <Button key={key} variant="ghost" className={`calc-key ${["AC", "sign", "%"].includes(key) ? "calc-key-muted" : ["+", "-", "×", "÷"].includes(key) ? "calc-key-operator" : key === "=" ? "calc-key-equals" : key === "0" ? "calc-key-zero" : ""}`} onClick={() => dispatch(key)}>{key === "sign" ? "+/−" : key === "-" ? "−" : key}</Button>)}
         </div>
-        <button className="calculator-backspace" onClick={() => setDisplay((value) => value.length > 1 ? value.slice(0, -1) : "0")} aria-label="Delete">
-          <Delete size={16} /> 0000
-        </button>
+        <Button variant="ghost" className="calculator-backspace" onClick={() => dispatch("backspace")} aria-label="⌫"><Delete size={18} /></Button>
         <p className="calculator-hint">{t("calculatorHint")}</p>
       </section>
     </main>

@@ -31,3 +31,5 @@ use the editor.
 
 - Anonymous voucher inserts must enforce the same code formats and approved options as the application schema; database checks prevent direct requests from bypassing validation.
 - Keep the calculator and support view on the home route, mounting support state only after unlock; exiting unmounts the forms and resets the calculator.
+- Use one pure calculator reducer for screen and keyboard input, tracking typed input separately from results so arithmetic cannot unlock support.
+- Keep the center directory browser-safe and synthetic, with category filtering shared between counts and rows; no live location or sensitive records are needed.
