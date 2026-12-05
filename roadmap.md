@@ -1,5 +1,7 @@
 # Yenat Ekef build
 
+- [x] Repair interrupted urgent support file and verify the preview opens.
+
 - [ ] Create the private reporting and voucher database with synthetic demo cases.
 - [ ] Build the calculator disguise, four-language shell, instant exit, and offline queue.
 - [ ] Add urgent triage, hidden SMS, referral QR verification, voice guide, and USSD simulator.

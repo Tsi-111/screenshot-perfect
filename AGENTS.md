@@ -30,3 +30,4 @@ use the editor.
 <!-- LOVABLE:END -->
 
 - Anonymous voucher inserts must enforce the same code formats and approved options as the application schema; database checks prevent direct requests from bypassing validation.
+- Keep the calculator and support view on the home route, mounting support state only after unlock; exiting unmounts the forms and resets the calculator.
